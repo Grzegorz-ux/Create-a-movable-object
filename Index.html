@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flyttbart Element</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+        }
+
+        /* Selve elementet vi skal flytte */
+        #flyttbar {
+            width: 100px;
+            height: 100px;
+            background-color: #3498db;
+            position: absolute;
+            top: 50px;
+            left: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* Litt ekstra styling */
+        h1 {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Flytt boksen!</h1>
+
+<div id="flyttbar">Flytt meg</div>
+
+<script>
+    // Hent elementet
+    const boks = document.getElementById("flyttbar");
+
+    // Hvor mye elementet flyttes per tastetrykk
+    const steg = 20;
+
+    // Funksjon som sørger for at boksen holder seg innenfor skjermen
+    function begrensInnenforSkjerm(x, y) {
+        const maksX = window.innerWidth - boks.offsetWidth;
+        const maksY = window.innerHeight - boks.offsetHeight;
+
+        if (x < 0) x = 0;
+        if (y < 0) y = 0;
+        if (x > maksX) x = maksX;
+        if (y > maksY) y = maksY;
+
+        return { x, y };
+    }
+
+    // Flytting med piltaster
+    document.addEventListener("keydown", function(event) {
+
+        // Nåværende posisjon
+        let x = boks.offsetLeft;
+        let y = boks.offsetTop;
+
+        switch (event.key) {
+            case "ArrowUp":
+                y -= steg;
+                break;
+            case "ArrowDown":
+                y += steg;
+                break;
+            case "ArrowLeft":
+                x -= steg;
+                break;
+            case "ArrowRight":
+                x += steg;
+                break;
+            default:
+                return; // gjør ingenting for andre taster
+        }
+
+        // Sørg for at boksen ikke går utenfor skjermen
+        const pos = begrensInnenforSkjerm(x, y);
+
+        // Oppdater posisjon
+        boks.style.left = pos.x + "px";
+        boks.style.top = pos.y + "px";
+    });
+
+    // Klikk for å flytte elementet
+    document.addEventListener("click", function(event) {
+
+        // Beregn ny posisjon (midt på klikket)
+        let x = event.clientX - boks.offsetWidth / 2;
+        let y = event.clientY - boks.offsetHeight / 2;
+
+        // Hold innenfor skjermen
+        const pos = begrensInnenforSkjerm(x, y);
+
+        // Oppdater posisjon
+        boks.style.left = pos.x + "px";
+        boks.style.top = pos.y + "px";
+    });
+
+</script>
+
+</body>
+</html>
